@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ninjillion</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d17;color:white;font-family:Arial,sans-serif;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:17px 20px;background:#101827;border-bottom:1px solid #30394b}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px;color:#f3d46a}
+.stats{display:flex;gap:15px;font-size:12px;text-align:center}
+.stats strong{display:block;font-size:19px;color:#fff;margin-top:4px}
+.scene{height:270px;position:relative;overflow:hidden;background:linear-gradient(#111b37 0%,#334c70 65%,#d58a59 100%)}
+.sun{position:absolute;width:90px;height:90px;border-radius:50%;background:#f5c879;right:13%;top:35px;box-shadow:0 0 55px #f5b65b}
+.city{position:absolute;bottom:0;left:0;width:100%;height:125px;display:flex;align-items:end;justify-content:space-around;opacity:.9}
+.building{background:#17253c;border:2px solid #263a57;width:9%;position:relative}
+.building:before{content:"";position:absolute;top:-13px;left:15%;width:70%;height:13px;background:#263a57}
+.b1{height:80px}.b2{height:125px}.b3{height:65px}.b4{height:100px}.b5{height:145px}.b6{height:75px}.b7{height:110px}
+.borg{position:absolute;bottom:0;left:45%;height:195px;width:35px;background:#1b2d49;border:2px solid #435d7e}
+.borg:before{content:"";position:absolute;top:-22px;left:8px;width:15px;height:22px;background:#435d7e}
+.ship{position:absolute;left:50%;bottom:25px;transform:translate(-50%,0);transition:bottom 1s ease;z-index:2;width:180px;text-align:center;filter:drop-shadow(0 8px 7px #101522)}
+.ship svg{width:100%;height:auto}
+.flame{font-size:20px;color:#ffbd55;animation:flame .3s infinite alternate}
+@keyframes flame{from{opacity:.5;transform:scaleY(.7)}to{opacity:1;transform:scaleY(1.2)}}
+.landmark{position:absolute;right:8px;bottom:8px;font-size:10px;color:#e9e8e6;text-align:right;line-height:1.5}
+main{max-width:650px;margin:0 auto;padding:20px 16px 45px}
+.progressline{display:flex;justify-content:space-between;color:#b9c2d2;font-size:13px;margin-bottom:12px}
+.panel{background:#171c29;border:2px solid #3b4253;border-radius:12px;padding:23px 19px;box-shadow:0 12px 30px #0005}
+.promptno{font-family:monospace;color:#f18ab0;font-size:13px;letter-spacing:2px;font-weight:bold}
+h1{font-size:clamp(23px,6vw,34px);line-height:1.2;margin:13px 0}
+.instruction{color:#aeb8ca;font-size:13px;line-height:1.5}
+input{width:100%;padding:16px;margin-top:22px;background:#0b101b;border:2px solid #4b5368;border-radius:8px;color:white;font-size:17px;outline:none}
+input:focus{border-color:#f18ab0}
+button{width:100%;padding:15px;border:0;border-radius:8px;background:#e879a3;color:#17111b;font-weight:900;font-size:16px;margin-top:12px;cursor:pointer}
+button:disabled{opacity:.45}
+.secondary{background:#30394b;color:white}
+.result{margin-top:18px;padding:16px;border-radius:9px;background:#252d3e;display:none}
+.rarity{font-size:22px;font-weight:900;margin:5px 0}
+.points{color:#f4d36d;font-weight:bold}
+.note{color:#aeb8ca;font-size:12px;line-height:1.5;margin-top:16px}
+.center{text-align:center}
+.hidden{display:none}
+#endScore{font-size:42px;color:#f4d36d;font-weight:900}
+footer{text-align:center;color:#657187;font-size:11px;padding:15px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">NINJILLION</div>
+  <div class="stats">
+    <div>ALTITUDE<strong id="altitude">0 m</strong></div>
+    <div>SCORE<strong id="score">0</strong></div>
+  </div>
+</header>
+
+<div class="scene">
+  <div class="sun"></div>
+  <div class="city">
+    <div class="building b1"></div><div class="building b2"></div>
+    <div class="building b3"></div><div class="building b4"></div>
+    <div class="building b5"></div><div class="building b6"></div>
+    <div class="building b7"></div>
+  </div>
+  <div class="borg"></div>
+  <div class="ship" id="ship">
+    <svg viewBox="0 0 220 100" aria-label="A stylized flying ship">
+      <path d="M25 48 L195 48 L173 76 L53 76 Z" fill="#8b5438" stroke="#e7b77d" stroke-width="4"/>
+      <path d="M52 48 L75 18 L145 18 L168 48 Z" fill="#a66a42" stroke="#e7b77d" stroke-width="4"/>
+      <path d="M83 18 L83 5 L137 5 L137 18" fill="#d7b77a" stroke="#f0d8a8" stroke-width="3"/>
+      <path d="M110 5 L110 0" stroke="#f0d8a8" stroke-width="3"/>
+      <path d="M25 48 L5 32 L18 65 L53 76" fill="#74452f" stroke="#e7b77d" stroke-width="3"/>
+      <path d="M195 48 L215 32 L202 65 L173 76" fill="#74452f" stroke="#e7b77d" stroke-width="3"/>
+      <path d="M75 76 L65 92 L82 82 L92 96 L102 78" fill="#536c87"/>
+      <path d="M145 76 L155 92 L138 82 L128 96 L118 78" fill="#536c87"/>
+      <circle cx="110" cy="47" r="8" fill="#e9d49c"/>
+      <path d="M95 48 L125 48" stroke="#4b2c24" stroke-width="3"/>
+    </svg>
+    <div class="flame">🔥 🔥</div>
+  </div>
+  <div class="landmark">NINJAGO CITY<br>BORG TOWER</div>
+</div>
+
+<main>
+  <div id="startScreen" class="panel center">
+    <div class="promptno">THE NINJAGO CHALLENGE</div>
+    <h1>How high can you fly?</h1>
+    <p class="instruction">Answer 7 questions, earn rarity points, and send the Destiny's Bounty higher into the sky.</p>
+    <button id="startBtn">START ROUND</button>
+    <p class="note">Your question history is saved on this device.</p>
+  </div>
+
+  <div id="gameScreen" class="hidden">
+    <div class="progressline">
+      <span id="questionCount">QUESTION 1 OF 7</span>
+      <span id="roundScore">0 POINTS</span>
+    </div>
+    <section class="panel">
+      <div class="promptno" id="promptNo">PROMPT 01</div>
+      <h1 id="questionText"></h1>
+      <p class="instruction">Think of a Ninjago answer. The rarer your answer, the more points you earn.</p>
+      <input id="answerInput" type="text" placeholder="Type your answer..." autocomplete="off">
+      <button id="submitBtn">SUBMIT ANSWER</button>
+      <div class="result" id="resultBox">
+        <div class="instruction">YOUR ANSWER'S RARITY</div>
+        <div class="rarity" id="rarityText"></div>
+        <div class="points" id="pointsText"></div>
+        <p class="instruction" id="resultMessage"></p>
+        <button id="nextBtn">NEXT QUESTION</button>
+      </div>
+    </section>
+    <p class="note">Answers are manually curated. If an answer isn't recognized, you can try another spelling or answer.</p>
+  </div>
+
+  <div id="endScreen" class="panel center hidden">
+    <div class="promptno">ROUND COMPLETE</div>
+    <h1>Your journey is complete.</h1>
+    <div id="endScore">0</div>
+    <p class="instruction">TOTAL POINTS EARNED</p>
+    <p id="endHeight" class="points"></p>
+    <button id="againBtn">PLAY ANOTHER ROUND</button>
+  </div>
+</main>
+<footer>NINJILLION · A NINJAGO FAN GAME</footer>
+
+<script>
+const rarities = {
+  "Pupil":10,
+  "Too Clever":15,
+  "Ninja":30,
+  "Sensei":60,
+  "Oni":85,
+  "One in a Ninjillion":100
+};
+
+// The answer lists below are starter examples.
+// Rarity assignments are manually curated game values.
+const questions = [
+ {id:"lloyd-interactions",q:"Name a character who has interacted with Lloyd.",a:{
+  "kai":"Pupil","nya":"Pupil","jay":"Pupil","cole":"Pupil","zane":"Pupil",
+  "wu":"Too Clever","garmadon":"Ninja","harumi":"Sensei","morro":"Oni","ak​​ita":"Oni",
+  "dareth":"Too Clever","pixal":"Ninja","ronin":"Sensei"
+ }},
+ {id:"ninja-team",q:"Name a character who has been part of the ninja team.",a:{
+  "kai":"Pupil","jay":"Pupil","cole":"Pupil","zane":"Pupil","nya":"Pupil",
+  "lloyd":"Pupil","wu":"Sensei","pixal":"Ninja","euphrasia":"Oni"
+ }},
+ {id:"elemental-masters",q:"Name an Elemental Master from Ninjago.",a:{
+  "kai":"Pupil","nya":"Pupil","jay":"Pupil","cole":"Pupil","zane":"Pupil",
+  "skylor":"Too Clever","karlof":"Ninja","gravis":"Sensei","tox":"Sensei",
+  "shade":"Oni","bolobo":"Oni","cinder":"Oni"
+ }},
+ {id:"villains",q:"Name a villain or antagonist from Ninjago.",a:{
+  "lord garmadon":"Pupil","samukai":"Too Clever","pythor":"Ninja","chen":"Ninja",
+  "morro":"Sensei","nadakhan":"Sensei","the overlord":"Oni","harumi":"Ninja",
+  "unagami":"Oni","ras":"Sensei","crux":"Oni","a​​spheera":"Too Clever"
+ }},
+ {id:"locations",q:"Name a location, kingdom, or realm seen in Ninjago.",a:{
+  "ninjago city":"Pupil","the monastery of spinjitzu":"Pupil","stix":"Too Clever",
+  "chima":"Ninja","the cursed realm":"Sensei","the never-realm":"Sensei",
+  "the departed realm":"Oni","imperium":"Ninja","the underworld":"Too Clever",
+  "shatterspin realm":"Oni"
+ }},
+ {id:"dragons",q:"Name a dragon from the Ninjago universe.",a:{
+  "firstbourne":"Ninja","ultra dragon":"Pupil","lucky":"Too Clever",
+  "the source dragons":"Sensei","heatwave":"Ninja","egalt":"Sensei",
+  "rapton's dragon":"Oni","dawn":"Oni"
+ }},
+ {id:"artifacts",q:"Name a weapon or artifact from Ninjago.",a:{
+  "golden weapons":"Pupil","scythe of quakes":"Pupil","nunchucks of lightning":"Pupil",
+  "shurikens of ice":"Pupil","sword of fire":"Pupil","the realm crystal":"Sensei",
+  "teapot of tyran":"Oni","the time blades":"Ninja","the oni mask":"Ninja",
+  "jade blade":"Too Clever"
+ }},
+ {id:"vehicles",q:"Name a vehicle used by a Ninjago character.",a:{
+  "destiny's bounty":"Pupil","x-1 ninja charger":"Ninja","kai's fire mech":"Too Clever",
+  "cole's earth driller":"Ninja","ninja glider":"Pupil","samurai x mech":"Sensei",
+  "ultra sonic raider":"Sensei","the bounty":"Pupil"
+ }},
+ {id:"masters",q:"Name a teacher, mentor, or master from Ninjago.",a:{
+  "wu":"Pupil","garmadon":"Ninja","misako":"Too Clever","ray":"Sensei",
+  "maya":"Sensei","grimfax":"Oni","first spinjitzu master":"Oni",
+  "master yang":"Ninja","ronin":"Too Clever"
+ }},
+ {id:"forbidden-five",q:"Name a member of the Forbidden Five.",a:{
+  "nokt":"Pupil","rox":"Pupil","cinder":"Pupil","drix":"Pupil","zarkt":"Pupil"
+ }},
+ {id:"dragons-rising",q:"Name a character introduced in Dragons Rising.",a:{
+  "arin":"Pupil","sora":"Pupil","wyldfyre":"Too Clever","rapton":"Ninja",
+  "jordana":"Sensei","beatrix":"Oni","euphrasia":"Ninja","ras":"Too Clever",
+  "nokt":"Sensei","rox":"Sensei"
+ }},
+ {id:"ninja-enemies",q:"Name a character who has fought against one of the ninja.",a:{
+  "skulkin":"Pupil","skeleton king":"Too Clever","p​​ythor":"Ninja",
+  "chen":"Ninja","morro":"Sensei","nadakhan":"Sensei","krux":"Ninja",
+  "a​​spheera":"Sensei","the overlord":"Oni","ras":"Ninja"
+ }}
+];
+
+let roundQuestions=[];
+let current=0;
+let score=0;
+let answered=false;
+let used = JSON.parse(localStorage.getItem("ninjillionUsedQuestions") || "[]");
+
+const $ = id => document.getElementById(id);
+function clean(s){return s.toLowerCase().trim().replace(/[’']/g,"'").replace(/[^a-z0-9 ]/g,"").replace(/\s+/g," ")}
+function pickRandom(arr){return arr[Math.floor(Math.random()*arr.length)]}
+
+function makeRound(){
+  let unused=questions.filter(q=>!used.includes(q.id));
+  if(unused.length===0){used=[];unused=[...questions]}
+  roundQuestions=[];
+  while(roundQuestions.length<7){
+    if(unused.length){
+      const q=pickRandom(unused);
+      unused=unused.filter(x=>x.id!==q.id);
+      roundQuestions.push(q);
+      used.push(q.id);
+    }else{
+      const remaining=questions.filter(q=>!roundQuestions.some(r=>r.id===q.id));
+      if(!remaining.length)break;
+      roundQuestions.push(pickRandom(remaining));
+    }
+  }
+  localStorage.setItem("ninjillionUsedQuestions",JSON.stringify([...new Set(used)]));
+  current=0;score=0;
+  updateStats();
+  showQuestion();
+}
+
+function updateStats(){
+  $("score").textContent=score;
+  $("roundScore").textContent=score+" POINTS";
+  $("altitude").textContent=score+" m";
+  // The ship rises as points are earned.
+  $("ship").style.bottom=(25+score*0.23)+"px";
+}
+
+function showQuestion(){
+  answered=false;
+  const q=roundQuestions[current];
+  $("questionCount").textContent="QUESTION "+(current+1)+" OF 7";
+  $("promptNo").textContent="PROMPT "+String(current+1).padStart(2,"0");
+  $("questionText").textContent=q.q;
+  $("answerInput").value="";
+  $("answerInput").disabled=false;
+  $("submitBtn").disabled=false;
+  $("resultBox").style.display="none";
+  $("answerInput").focus();
+}
+
+function submitAnswer(){
+  if(answered)return;
+  const answer=clean($("answerInput").value);
+  if(!answer){$("answerInput").focus();return}
+  const q=roundQuestions[current];
+  const rarity=q.a[answer];
+  if(!rarity){
+    $("resultBox").style.display="block";
+    $("rarityText").textContent="NOT RECOGNIZED";
+    $("rarityText").style.color="#f18ab0";
+    $("pointsText").textContent="No points awarded";
+    $("resultMessage").textContent="That answer isn't in the current answer list. Try another answer or spelling.";
+    $("nextBtn").textContent="TRY AGAIN";
+    return;
+  }
+  answered=true;
+  const points=rarities[rarity];
+  score+=points;
+  updateStats();
+  $("answerInput").disabled=true;
+  $("submitBtn").disabled=true;
+  $("resultBox").style.display="block";
+  $("rarityText").textContent=rarity;
+  $("rarityText").style.color=rarity==="One in a Ninjillion"?"#f4d36d":rarity==="Oni"?"#e98c9b":"#9dd8ff";
+  $("pointsText").textContent="+"+points+" POINTS";
+  $("resultMessage").textContent="Your answer: "+$("answerInput").value;
+  $("nextBtn").textContent=current===6?"FINISH ROUND":"NEXT QUESTION";
+}
+
+$("startBtn").onclick=()=>{
+  $("startScreen").classList.add("hidden");
+  $("endScreen").classList.add("hidden");
+  $("gameScreen").classList.remove("hidden");
+  makeRound();
+};
+$("submitBtn").onclick=submitAnswer;
+$("answerInput").addEventListener("keydown",e=>{if(e.key==="Enter")submitAnswer()});
+$("nextBtn").onclick=()=>{
+  if(!answered){$("resultBox").style.display="none";$("answerInput").focus();return}
+  current++;
+  if(current>=7){
+    $("gameScreen").classList.add("hidden");
+    $("endScreen").classList.remove("hidden");
+    $("endScore").textContent=score;
+    $("endHeight").textContent="The Bounty climbed "+score+" altitude points!";
+  }else showQuestion();
+};
+$("againBtn").onclick=()=>{
+  $("endScreen").classList.add("hidden");
+  $("gameScreen").classList.remove("hidden");
+  makeRound();
+};
+</script>
+</body>
+</html>
